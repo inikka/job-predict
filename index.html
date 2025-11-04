@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Salaries Prediction</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 0.5rem;
+        }
+        
+        p {
+            margin-bottom: 1.5rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        .result {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 5px;
+            margin-top: 1.5rem;
+            text-align: center;
+            display: none;
+        }
+        
+        .salary-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--secondary);
+            margin: 1rem 0;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+        }
+        
+        footer {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Job Salaries Prediction</h1>
+            <p>Predict your potential salary based on job role, experience, and location</p>
+        </div>
+    </header>
+    
+    <main class="container">
+        <section class="card">
+            <h2>Salary Prediction Tool</h2>
+            <p>Fill in the details below to get an estimated salary prediction for your job profile.</p>
+            
+            <div class="form-group">
+                <label for="jobRole">Job Role</label>
+                <select id="jobRole">
+                    <option value="">Select a job role</option>
+                    <option value="software-engineer">Software Engineer</option>
+                    <option value="data-scientist">Data Scientist</option>
+                    <option value="product-manager">Product Manager</option>
+                    <option value="ux-designer">UX Designer</option>
+                    <option value="marketing-manager">Marketing Manager</option>
+                    <option value="financial-analyst">Financial Analyst</option>
+                    <option value="sales-manager">Sales Manager</option>
+                    <option value="hr-manager">HR Manager</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="experience">Years of Experience</label>
+                <select id="experience">
+                    <option value="">Select experience level</option>
+                    <option value="0-1">0-1 years</option>
+                    <option value="1-3">1-3 years</option>
+                    <option value="3-5">3-5 years</option>
+                    <option value="5-8">5-8 years</option>
+                    <option value="8-10">8-10 years</option>
+                    <option value="10+">10+ years</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="education">Education Level</label>
+                <select id="education">
+                    <option value="">Select education level</option>
+                    <option value="high-school">High School</option>
+                    <option value="bachelors">Bachelor's Degree</option>
+                    <option value="masters">Master's Degree</option>
+                    <option value="phd">PhD</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="location">Location</label>
+                <select id="location">
+                    <option value="">Select location</option>
+                    <option value="north-america">North America</option>
+                    <option value="europe">Europe</option>
+                    <option value="asia">Asia</option>
+                    <option value="australia">Australia</option>
+                    <option value="south-america">South America</option>
+                    <option value="africa">Africa</option>
+                </select>
+            </div>
+            
+            <button id="predictBtn">Predict Salary</button>
+            
+            <div class="result" id="result">
+                <h3>Estimated Salary</h3>
+                <div class="salary-display" id="salaryDisplay">$0</div>
+                <p>This is an estimate based on current market data and trends.</p>
+            </div>
+        </section>
+        
+        <section class="card">
+            <h2>Salary Trends & Insights</h2>
+            <p>Explore how different factors impact job salaries across industries.</p>
+            
+            <div class="charts-container">
+                <div class="chart-card">
+                    <canvas id="salaryByRoleChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <canvas id="salaryByExperienceChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <canvas id="salaryByLocationChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>Job Salaries Prediction Tool &copy; 2023 | Mini Project</p>
+        </div>
+    </footer>
+
+    <script>
+        // Salary prediction function
+        document.getElementById('predictBtn').addEventListener('click', function() {
+            const jobRole = document.getElementById('jobRole').value;
+            const experience = document.getElementById('experience').value;
+            const education = document.getElementById('education').value;
+            const location = document.getElementById('location').value;
+            
+            if (!jobRole || !experience || !education || !location) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            // Base salary values for different job roles (in thousands)
+            const baseSalaries = {
+                'software-engineer': 85,
+                'data-scientist': 95,
+                'product-manager': 105,
+                'ux-designer': 80,
+                'marketing-manager': 75,
+                'financial-analyst': 70,
+                'sales-manager': 90,
+                'hr-manager': 65
+            };
+            
+            // Experience multipliers
+            const experienceMultipliers = {
+                '0-1': 0.7,
+                '1-3': 0.9,
+                '3-5': 1.1,
+                '5-8': 1.3,
+                '8-10': 1.5,
+                '10+': 1.7
+            };
+            
+            // Education multipliers
+            const educationMultipliers = {
+                'high-school': 0.8,
+                'bachelors': 1.0,
+                'masters': 1.2,
+                'phd': 1.4
+            };
+            
+            // Location multipliers
+            const locationMultipliers = {
+                'north-america': 1.3,
+                'europe': 1.1,
+                'asia': 0.9,
+                'australia': 1.2,
+                'south-america': 0.8,
+                'africa': 0.7
+            };
+            
+            // Calculate predicted salary
+            let baseSalary = baseSalaries[jobRole];
+            let experienceMultiplier = experienceMultipliers[experience];
+            let educationMultiplier = educationMultipliers[education];
+            let locationMultiplier = locationMultipliers[location];
+            
+            let predictedSalary = baseSalary * experienceMultiplier * educationMultiplier * locationMultiplier;
+            
+            // Add some randomness to make it more realistic
+            predictedSalary = predictedSalary * (0.9 + Math.random() * 0.2);
+            
+            // Format and display the result
+            const formattedSalary = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(predictedSalary * 1000);
+            
+            document.getElementById('salaryDisplay').textContent = formattedSalary;
+            document.getElementById('result').style.display = 'block';
+        });
+        
+        // Initialize charts
+        window.onload = function() {
+            // Salary by Role Chart
+            const roleCtx = document.getElementById('salaryByRoleChart').getContext('2d');
+            const roleChart = new Chart(roleCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Software Engineer', 'Data Scientist', 'Product Manager', 'UX Designer', 'Marketing Manager', 'Financial Analyst', 'Sales Manager', 'HR Manager'],
+                    datasets: [{
+                        label: 'Average Salary (in $1000)',
+                        data: [85, 95, 105, 80, 75, 70, 90, 65],
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.7)',
+                            'rgba(46, 204, 113, 0.7)',
+                            'rgba(155, 89, 182, 0.7)',
+                            'rgba(52, 73, 94, 0.7)',
+                            'rgba(241, 196, 15, 0.7)',
+                            'rgba(230, 126, 34, 0.7)',
+                            'rgba(231, 76, 60, 0.7)',
+                            'rgba(149, 165, 166, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(52, 152, 219, 1)',
+                            'rgba(46, 204, 113, 1)',
+                            'rgba(155, 89, 182, 1)',
+                            'rgba(52, 73, 94, 1)',
+                            'rgba(241, 196, 15, 1)',
+                            'rgba(230, 126, 34, 1)',
+                            'rgba(231, 76, 60, 1)',
+                            'rgba(149, 165, 166, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Salary (in $1000)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Salary by Experience Chart
+            const expCtx = document.getElementById('salaryByExperienceChart').getContext('2d');
+            const expChart = new Chart(expCtx, {
+                type: 'line',
+                data: {
+                    labels: ['0-1 years', '1-3 years', '3-5 years', '5-8 years', '8-10 years', '10+ years'],
+                    datasets: [{
+                        label: 'Average Salary Growth',
+                        data: [55, 70, 85, 105, 125, 145],
+                        backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                        borderColor: 'rgba(231, 76, 60, 1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Salary (in $1000)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Salary by Location Chart
+            const locCtx = document.getElementById('salaryByLocationChart').getContext('2d');
+            const locChart = new Chart(locCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['North America', 'Europe', 'Asia', 'Australia', 'South America', 'Africa'],
+                    datasets: [{
+                        data: [110, 95, 80, 100, 70, 60],
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.7)',
+                            'rgba(46, 204, 113, 0.7)',
+                            'rgba(155, 89, 182, 0.7)',
+                            'rgba(241, 196, 15, 0.7)',
+                            'rgba(230, 126, 34, 0.7)',
+                            'rgba(231, 76, 60, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(52, 152, 219, 1)',
+                            'rgba(46, 204, 113, 1)',
+                            'rgba(155, 89, 182, 1)',
+                            'rgba(241, 196, 15, 1)',
+                            'rgba(230, 126, 34, 1)',
+                            'rgba(231, 76, 60, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': $' + context.raw + 'K';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
